@@ -68,7 +68,10 @@ const FRIENDLY_NAMES: &[(&str, &str)] = &[
     ("Antigravity.exe", "Antigravity"),
     ("agy.exe", "Antigravity CLI"),
     ("language_server.exe", "Antigravity Language Server"),
-    ("language_server_windows_x64.exe", "Antigravity Language Server"),
+    (
+        "language_server_windows_x64.exe",
+        "Antigravity Language Server",
+    ),
     ("bun.exe", "Bun"),
     ("Beeper.exe", "Beeper"),
     ("Grok Bot.exe", "Grok Bot"),
@@ -252,9 +255,10 @@ pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
         "cmd.exe" => Some("CMD"),
         "bash.exe" => Some("Bash"),
         "powershell.exe" | "pwsh.exe" => Some("PowerShell"),
-        "tposd.exe" | "tphkload.exe" | "tpfancontrol.exe" | "ibmpmsvc.exe"
-        | "itspowermode.exe" | "powermgr.exe" | "epdctrl.exe" | "epdservice.exe"
-        | "litssvc.exe" => Some("Lenovo System"),
+        "tposd.exe" | "tphkload.exe" | "tpfancontrol.exe" | "ibmpmsvc.exe" | "itspowermode.exe"
+        | "powermgr.exe" | "epdctrl.exe" | "epdservice.exe" | "litssvc.exe" => {
+            Some("Lenovo System")
+        }
         "processlasso.exe" | "processgovernor.exe" | "bitsumsessionagent.exe" => {
             Some("Process Lasso")
         }
@@ -316,10 +320,7 @@ pub fn fold_sub_procs_by_name(
             out.push(sp.clone());
             continue;
         }
-        if let Some(existing) = out
-            .iter_mut()
-            .find(|o| !is_own(o) && o.name == sp.name)
-        {
+        if let Some(existing) = out.iter_mut().find(|o| !is_own(o) && o.name == sp.name) {
             existing.working_set_bytes = existing
                 .working_set_bytes
                 .saturating_add(sp.working_set_bytes);
@@ -487,10 +488,30 @@ mod tests {
     #[test]
     fn groups_multibot_descendants_and_folds_own_on_top() {
         let raw = vec![
-            RawProcess { pid: 1, parent_pid: 0, exe_name: "multibot.exe".into(), working_set_bytes: 50 },
-            RawProcess { pid: 2, parent_pid: 1, exe_name: "ssh.exe".into(), working_set_bytes: 100 },
-            RawProcess { pid: 3, parent_pid: 1, exe_name: "ssh.exe".into(), working_set_bytes: 80 },
-            RawProcess { pid: 4, parent_pid: 2, exe_name: "conhost.exe".into(), working_set_bytes: 40 },
+            RawProcess {
+                pid: 1,
+                parent_pid: 0,
+                exe_name: "multibot.exe".into(),
+                working_set_bytes: 50,
+            },
+            RawProcess {
+                pid: 2,
+                parent_pid: 1,
+                exe_name: "ssh.exe".into(),
+                working_set_bytes: 100,
+            },
+            RawProcess {
+                pid: 3,
+                parent_pid: 1,
+                exe_name: "ssh.exe".into(),
+                working_set_bytes: 80,
+            },
+            RawProcess {
+                pid: 4,
+                parent_pid: 2,
+                exe_name: "conhost.exe".into(),
+                working_set_bytes: 40,
+            },
         ];
         let groups = group_processes(&raw);
         assert_eq!(groups.len(), 1);

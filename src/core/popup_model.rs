@@ -3,8 +3,9 @@ use crate::core::grouping::{ProcessCategory, ProcessGroup};
 pub const MAX_ROWS: usize = 20;
 pub const MAX_SUB_ROWS: usize = 8;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum FilterTab {
+    #[default]
     All,
     UserApp,
     System,
@@ -17,12 +18,6 @@ pub struct PopupModel {
     pub expanded_row: Option<usize>,
     pub sticky: bool,
     pub service_count: u32,
-}
-
-impl Default for FilterTab {
-    fn default() -> Self {
-        Self::All
-    }
 }
 
 impl PopupModel {

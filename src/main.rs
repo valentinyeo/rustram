@@ -11,13 +11,34 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn run_self_test() -> Result<String, String> {
     let raw = vec![
-        RawProcess { pid: 10, parent_pid: 0, exe_name: "msedge.exe".into(), working_set_bytes: 300 * 1024 * 1024 },
-        RawProcess { pid: 11, parent_pid: 10, exe_name: "msedge.exe".into(), working_set_bytes: 200 * 1024 * 1024 },
-        RawProcess { pid: 20, parent_pid: 0, exe_name: "svchost.exe".into(), working_set_bytes: 150 * 1024 * 1024 },
-        RawProcess { pid: 30, parent_pid: 0, exe_name: "lightboard.exe".into(), working_set_bytes: 5 * 1024 * 1024 },
+        RawProcess {
+            pid: 10,
+            parent_pid: 0,
+            exe_name: "msedge.exe".into(),
+            working_set_bytes: 300 * 1024 * 1024,
+        },
+        RawProcess {
+            pid: 11,
+            parent_pid: 10,
+            exe_name: "msedge.exe".into(),
+            working_set_bytes: 200 * 1024 * 1024,
+        },
+        RawProcess {
+            pid: 20,
+            parent_pid: 0,
+            exe_name: "svchost.exe".into(),
+            working_set_bytes: 150 * 1024 * 1024,
+        },
+        RawProcess {
+            pid: 30,
+            parent_pid: 0,
+            exe_name: "lightboard.exe".into(),
+            working_set_bytes: 5 * 1024 * 1024,
+        },
     ];
     let groups = group_processes(&raw);
-    if groups.len() != 3 || groups[0].name != "Microsoft Edge" || groups[0].working_set_mb() != 500 {
+    if groups.len() != 3 || groups[0].name != "Microsoft Edge" || groups[0].working_set_mb() != 500
+    {
         return Err("process grouping failed".to_string());
     }
     if !is_critical("svchost.exe") || !groups[1].is_critical {
@@ -30,18 +51,27 @@ fn run_self_test() -> Result<String, String> {
     if sys_vis.len() != 1 || popup.groups[sys_vis[0]].category != ProcessCategory::System {
         return Err("tab filtering failed".to_string());
     }
-    if PollSchedule::resolve(true, true, false).interval_ms().is_some() {
+    if PollSchedule::resolve(true, true, false)
+        .interval_ms()
+        .is_some()
+    {
         return Err("display-off timer kill failed".to_string());
     }
     let url = build_lookup_url("Microsoft Edge");
     if !url.ends_with("Microsoft+Edge") {
         return Err("lookup url encoding failed".to_string());
     }
-    let ms = MemoryStatus { total_bytes: 1000, avail_bytes: 250 };
+    let ms = MemoryStatus {
+        total_bytes: 1000,
+        avail_bytes: 250,
+    };
     if ms.percent() != 75 {
         return Err("memory percent math failed".to_string());
     }
-    Ok(format!("self-test ok version={VERSION} groups={}", popup.groups.len()))
+    Ok(format!(
+        "self-test ok version={VERSION} groups={}",
+        popup.groups.len()
+    ))
 }
 
 fn handle_cli_flags(args: &[String]) -> Option<ExitCode> {
@@ -60,8 +90,15 @@ fn handle_cli_flags(args: &[String]) -> Option<ExitCode> {
             Some(ExitCode::SUCCESS)
         }
         "--doctor" => {
-            let platform = if cfg!(windows) { "windows" } else { "non-windows" };
-            println!("ok version={VERSION} platform={platform} arch={}", env::consts::ARCH);
+            let platform = if cfg!(windows) {
+                "windows"
+            } else {
+                "non-windows"
+            };
+            println!(
+                "ok version={VERSION} platform={platform} arch={}",
+                env::consts::ARCH
+            );
             Some(ExitCode::SUCCESS)
         }
         "--self-test" => match run_self_test() {
@@ -86,7 +123,12 @@ fn handle_cli_flags(args: &[String]) -> Option<ExitCode> {
                 groups.len()
             );
             for g in groups.iter().take(10) {
-                println!("  {:<28} {:>5} MB ({} procs)", g.name, g.working_set_mb(), g.process_count);
+                println!(
+                    "  {:<28} {:>5} MB ({} procs)",
+                    g.name,
+                    g.working_set_mb(),
+                    g.process_count
+                );
             }
             Some(ExitCode::SUCCESS)
         }
@@ -168,14 +210,14 @@ mod win_app {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         AppendMenuW, CreateIconIndirect, CreatePopupMenu, CreateWindowExW, DefWindowProcW,
         DestroyIcon, DestroyMenu, DestroyWindow, DispatchMessageW, EnumWindows, GetClientRect,
-        GetCursorPos, GetMessageW, GetSystemMetrics, GetWindow, GetWindowThreadProcessId,
-        IsIconic, IsWindowVisible, KillTimer, LoadCursorW, MessageBoxW, PostMessageW,
-        PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SetCoalescableTimer,
-        SetForegroundWindow, SetTimer, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage,
-        GW_OWNER, HICON, HWND_TOPMOST, ICONINFO, IDC_ARROW, IDYES, MB_ICONWARNING, MB_YESNO,
-        MF_GRAYED, MF_SEPARATOR, MF_STRING, MSG, PBT_POWERSETTINGCHANGE, SM_CXSCREEN, SM_CYSCREEN,
-        SW_HIDE, SW_RESTORE, SW_SHOW, TPM_BOTTOMALIGN, TPM_LEFTALIGN, WA_INACTIVE, WM_ACTIVATE,
-        WM_APP, WM_COMMAND, WM_DESTROY, WM_ERASEBKGND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+        GetCursorPos, GetMessageW, GetSystemMetrics, GetWindow, GetWindowThreadProcessId, IsIconic,
+        IsWindowVisible, KillTimer, LoadCursorW, MessageBoxW, PostMessageW, PostQuitMessage,
+        RegisterClassExW, RegisterWindowMessageW, SetCoalescableTimer, SetForegroundWindow,
+        SetTimer, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, GW_OWNER, HICON,
+        HWND_TOPMOST, ICONINFO, IDC_ARROW, IDYES, MB_ICONWARNING, MB_YESNO, MF_GRAYED,
+        MF_SEPARATOR, MF_STRING, MSG, PBT_POWERSETTINGCHANGE, SM_CXSCREEN, SM_CYSCREEN, SW_HIDE,
+        SW_RESTORE, SW_SHOW, TPM_BOTTOMALIGN, TPM_LEFTALIGN, WA_INACTIVE, WM_ACTIVATE, WM_APP,
+        WM_COMMAND, WM_DESTROY, WM_ERASEBKGND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
         WM_PAINT, WM_POWERBROADCAST, WM_RBUTTONUP, WM_TIMER, WNDCLASSEXW, WS_BORDER,
         WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
     };
@@ -275,7 +317,8 @@ mod win_app {
                 continue;
             }
             unsafe {
-                let mut h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ, 0, pid);
+                let mut h =
+                    OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ, 0, pid);
                 if h.is_null() {
                     h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
                 }
@@ -365,7 +408,14 @@ mod win_app {
         let url = to_wide(&build_lookup_url(name));
         let verb = to_wide("open");
         unsafe {
-            ShellExecuteW(null_mut(), verb.as_ptr(), url.as_ptr(), null(), null(), SW_SHOW);
+            ShellExecuteW(
+                null_mut(),
+                verb.as_ptr(),
+                url.as_ptr(),
+                null(),
+                null(),
+                SW_SHOW,
+            );
         }
     }
 
@@ -418,7 +468,8 @@ mod win_app {
             biClrImportant: 0,
         };
         let mut bits: *mut c_void = null_mut();
-        let color_bmp = CreateDIBSection(null_mut(), &bmi, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
+        let color_bmp =
+            CreateDIBSection(null_mut(), &bmi, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
         if color_bmp.is_null() {
             return null_mut();
         }
@@ -446,7 +497,22 @@ mod win_app {
         FillRect(mem_dc, &rc, br);
         DeleteObject(br);
         let face = to_wide("Arial");
-        let font = CreateFontW(-11, 0, 0, 0, FW_BOLD as i32, 0, 0, 0, 0, 0, 0, 0, 0, face.as_ptr());
+        let font = CreateFontW(
+            -11,
+            0,
+            0,
+            0,
+            FW_BOLD as i32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            face.as_ptr(),
+        );
         let old = SelectObject(mem_dc, font);
         SetBkMode(mem_dc, TRANSPARENT as i32);
         SetTextColor(mem_dc, rgb(255, 255, 255));
@@ -525,7 +591,8 @@ mod win_app {
         fn apply_timer(&self) {
             unsafe {
                 KillTimer(self.msg_hwnd, TIMER_REFRESH);
-                let sched = PollSchedule::resolve(self.display_off, self.popup_visible(), self.on_battery);
+                let sched =
+                    PollSchedule::resolve(self.display_off, self.popup_visible(), self.on_battery);
                 if let Some((interval, tol)) = sched.interval_ms() {
                     if let Some(t) = tol {
                         SetCoalescableTimer(self.msg_hwnd, TIMER_REFRESH, interval, None, t);
@@ -572,7 +639,11 @@ mod win_app {
             let mem = sample_memory();
             self.mem = mem;
             let pct = mem.percent();
-            let tip = format!("zigram - {:.1}/{:.1} GB ({pct}%)", mem.used_gb(), mem.total_gb());
+            let tip = format!(
+                "zigram - {:.1}/{:.1} GB ({pct}%)",
+                mem.used_gb(),
+                mem.total_gb()
+            );
             let pct_changed = self.last_pct != Some(pct);
             let tip_changed = self.last_tip != tip;
             if pct_changed || tip_changed {
@@ -691,9 +762,54 @@ mod win_app {
 
         let segoe = to_wide("Segoe UI");
         let consolas = to_wide("Consolas");
-        let h_font = CreateFontW(-16, 0, 0, 0, FW_BOLD as i32, 0, 0, 0, 0, 0, 0, 0, 0, segoe.as_ptr());
-        let b_font = CreateFontW(-13, 0, 0, 0, FW_NORMAL as i32, 0, 0, 0, 0, 0, 0, 0, 0, consolas.as_ptr());
-        let s_font = CreateFontW(-11, 0, 0, 0, FW_NORMAL as i32, 0, 0, 0, 0, 0, 0, 0, 0, consolas.as_ptr());
+        let h_font = CreateFontW(
+            -16,
+            0,
+            0,
+            0,
+            FW_BOLD as i32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            segoe.as_ptr(),
+        );
+        let b_font = CreateFontW(
+            -13,
+            0,
+            0,
+            0,
+            FW_NORMAL as i32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            consolas.as_ptr(),
+        );
+        let s_font = CreateFontW(
+            -11,
+            0,
+            0,
+            0,
+            FW_NORMAL as i32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            consolas.as_ptr(),
+        );
 
         SelectObject(hdc, h_font);
         SetTextColor(hdc, rgb(255, 255, 255));
@@ -709,18 +825,48 @@ mod win_app {
             right: WINDOW_WIDTH - PADDING,
             bottom: PADDING + 20,
         };
-        DrawTextW(hdc, hdr.as_ptr(), (hdr.len() - 1) as i32, &mut hrc, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+        DrawTextW(
+            hdc,
+            hdr.as_ptr(),
+            (hdr.len() - 1) as i32,
+            &mut hrc,
+            DT_LEFT | DT_SINGLELINE | DT_NOPREFIX,
+        );
 
         let bar_y = PADDING + 22;
         let bar_w = WINDOW_WIDTH - PADDING * 2;
         let bar_h = 8;
         let filled = (bar_w as u64 * pct as u64 / 100) as i32;
         let b_bg = CreateSolidBrush(rgb(60, 60, 60));
-        FillRect(hdc, &RECT { left: PADDING, top: bar_y, right: PADDING + bar_w, bottom: bar_y + bar_h }, b_bg);
+        FillRect(
+            hdc,
+            &RECT {
+                left: PADDING,
+                top: bar_y,
+                right: PADDING + bar_w,
+                bottom: bar_y + bar_h,
+            },
+            b_bg,
+        );
         DeleteObject(b_bg);
-        let b_col = if pct > 85 { rgb(220, 50, 50) } else if pct > 65 { rgb(220, 180, 30) } else { rgb(50, 200, 80) };
+        let b_col = if pct > 85 {
+            rgb(220, 50, 50)
+        } else if pct > 65 {
+            rgb(220, 180, 30)
+        } else {
+            rgb(50, 200, 80)
+        };
         let b_fg = CreateSolidBrush(b_col);
-        FillRect(hdc, &RECT { left: PADDING, top: bar_y, right: PADDING + filled, bottom: bar_y + bar_h }, b_fg);
+        FillRect(
+            hdc,
+            &RECT {
+                left: PADDING,
+                top: bar_y,
+                right: PADDING + filled,
+                bottom: bar_y + bar_h,
+            },
+            b_fg,
+        );
         DeleteObject(b_fg);
 
         let (total_procs, user_mb, sys_mb) = app.popup.aggregate_counters();
@@ -728,21 +874,63 @@ mod win_app {
         let tab_y = bar_y + bar_h + 4;
         let tab_w = (WINDOW_WIDTH - PADDING * 2) / 3;
         let tabs = [
-            (format!("All ({total_procs}) svc:{}", app.popup.service_count), FilterTab::All, PADDING, PADDING + tab_w),
-            (format!("User {user_mb}MB"), FilterTab::UserApp, PADDING + tab_w, PADDING + tab_w * 2),
-            (format!("Sys {sys_mb}MB"), FilterTab::System, PADDING + tab_w * 2, WINDOW_WIDTH - PADDING),
+            (
+                format!("All ({total_procs}) svc:{}", app.popup.service_count),
+                FilterTab::All,
+                PADDING,
+                PADDING + tab_w,
+            ),
+            (
+                format!("User {user_mb}MB"),
+                FilterTab::UserApp,
+                PADDING + tab_w,
+                PADDING + tab_w * 2,
+            ),
+            (
+                format!("Sys {sys_mb}MB"),
+                FilterTab::System,
+                PADDING + tab_w * 2,
+                WINDOW_WIDTH - PADDING,
+            ),
         ];
         for (label, tab, left, right) in tabs {
             let active = app.popup.active_tab == tab;
             if active {
                 let ul = CreateSolidBrush(rgb(100, 180, 255));
-                FillRect(hdc, &RECT { left, top: tab_y + 13, right: right - 4, bottom: tab_y + 15 }, ul);
+                FillRect(
+                    hdc,
+                    &RECT {
+                        left,
+                        top: tab_y + 13,
+                        right: right - 4,
+                        bottom: tab_y + 15,
+                    },
+                    ul,
+                );
                 DeleteObject(ul);
             }
-            SetTextColor(hdc, if active { rgb(100, 180, 255) } else { rgb(120, 120, 120) });
+            SetTextColor(
+                hdc,
+                if active {
+                    rgb(100, 180, 255)
+                } else {
+                    rgb(120, 120, 120)
+                },
+            );
             let w = to_wide(&label);
-            let mut trc = RECT { left, top: tab_y, right, bottom: tab_y + 14 };
-            DrawTextW(hdc, w.as_ptr(), (w.len() - 1) as i32, &mut trc, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+            let mut trc = RECT {
+                left,
+                top: tab_y,
+                right,
+                bottom: tab_y + 14,
+            };
+            DrawTextW(
+                hdc,
+                w.as_ptr(),
+                (w.len() - 1) as i32,
+                &mut trc,
+                DT_LEFT | DT_SINGLELINE | DT_NOPREFIX,
+            );
         }
 
         SelectObject(hdc, b_font);
@@ -751,36 +939,110 @@ mod win_app {
         for (vi, &real_idx) in vis.iter().enumerate() {
             let g = &app.popup.groups[real_idx];
             let hover = app.hover_row == Some(vi);
-            let expanded = app.popup.expanded_row == Some(vi) && g.is_grouped && g.sub_procs.len() > 1;
+            let expanded =
+                app.popup.expanded_row == Some(vi) && g.is_grouped && g.sub_procs.len() > 1;
             if hover {
                 let rbg = CreateSolidBrush(rgb(50, 50, 55));
-                FillRect(hdc, &RECT { left: 0, top: y, right: WINDOW_WIDTH, bottom: y + ROW_HEIGHT }, rbg);
+                FillRect(
+                    hdc,
+                    &RECT {
+                        left: 0,
+                        top: y,
+                        right: WINDOW_WIDTH,
+                        bottom: y + ROW_HEIGHT,
+                    },
+                    rbg,
+                );
                 DeleteObject(rbg);
             }
             let label = if g.is_grouped {
-                format!("{} {} ({})", if expanded { "v" } else { ">" }, g.name, g.process_count)
+                format!(
+                    "{} {} ({})",
+                    if expanded { "v" } else { ">" },
+                    g.name,
+                    g.process_count
+                )
             } else {
                 g.name.clone()
             };
-            SetTextColor(hdc, match g.category { ProcessCategory::System => rgb(120, 120, 130), ProcessCategory::UserApp => rgb(220, 220, 220) });
+            SetTextColor(
+                hdc,
+                match g.category {
+                    ProcessCategory::System => rgb(120, 120, 130),
+                    ProcessCategory::UserApp => rgb(220, 220, 220),
+                },
+            );
             let lw = to_wide(&label);
-            let mut nrc = RECT { left: PADDING, top: y + 4, right: WINDOW_WIDTH - 130, bottom: y + ROW_HEIGHT };
-            DrawTextW(hdc, lw.as_ptr(), (lw.len() - 1) as i32, &mut nrc, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+            let mut nrc = RECT {
+                left: PADDING,
+                top: y + 4,
+                right: WINDOW_WIDTH - 130,
+                bottom: y + ROW_HEIGHT,
+            };
+            DrawTextW(
+                hdc,
+                lw.as_ptr(),
+                (lw.len() - 1) as i32,
+                &mut nrc,
+                DT_LEFT | DT_SINGLELINE | DT_NOPREFIX,
+            );
 
             SetTextColor(hdc, rgb(160, 160, 160));
             let mbw = to_wide(&format!("{} MB", g.working_set_mb()));
-            let mut mrc = RECT { left: WINDOW_WIDTH - 130, top: y + 4, right: WINDOW_WIDTH - KILL_BTN_WIDTH - PADDING - 4, bottom: y + ROW_HEIGHT };
-            DrawTextW(hdc, mbw.as_ptr(), (mbw.len() - 1) as i32, &mut mrc, DT_RIGHT | DT_SINGLELINE | DT_NOPREFIX);
+            let mut mrc = RECT {
+                left: WINDOW_WIDTH - 130,
+                top: y + 4,
+                right: WINDOW_WIDTH - KILL_BTN_WIDTH - PADDING - 4,
+                bottom: y + ROW_HEIGHT,
+            };
+            DrawTextW(
+                hdc,
+                mbw.as_ptr(),
+                (mbw.len() - 1) as i32,
+                &mut mrc,
+                DT_RIGHT | DT_SINGLELINE | DT_NOPREFIX,
+            );
 
             if !g.is_critical {
                 let bl = WINDOW_WIDTH - KILL_BTN_WIDTH - PADDING;
-                let kbr = CreateSolidBrush(if hover { rgb(180, 40, 40) } else { rgb(80, 30, 30) });
-                FillRect(hdc, &RECT { left: bl, top: y + 3, right: WINDOW_WIDTH - PADDING, bottom: y + ROW_HEIGHT - 1 }, kbr);
+                let kbr = CreateSolidBrush(if hover {
+                    rgb(180, 40, 40)
+                } else {
+                    rgb(80, 30, 30)
+                });
+                FillRect(
+                    hdc,
+                    &RECT {
+                        left: bl,
+                        top: y + 3,
+                        right: WINDOW_WIDTH - PADDING,
+                        bottom: y + ROW_HEIGHT - 1,
+                    },
+                    kbr,
+                );
                 DeleteObject(kbr);
-                SetTextColor(hdc, if hover { rgb(255, 255, 255) } else { rgb(180, 100, 100) });
+                SetTextColor(
+                    hdc,
+                    if hover {
+                        rgb(255, 255, 255)
+                    } else {
+                        rgb(180, 100, 100)
+                    },
+                );
                 let kw = to_wide("Kill");
-                let mut krc = RECT { left: bl, top: y + 4, right: WINDOW_WIDTH - PADDING, bottom: y + ROW_HEIGHT };
-                DrawTextW(hdc, kw.as_ptr(), 4, &mut krc, DT_CENTER | DT_SINGLELINE | DT_NOPREFIX);
+                let mut krc = RECT {
+                    left: bl,
+                    top: y + 4,
+                    right: WINDOW_WIDTH - PADDING,
+                    bottom: y + ROW_HEIGHT,
+                };
+                DrawTextW(
+                    hdc,
+                    kw.as_ptr(),
+                    4,
+                    &mut krc,
+                    DT_CENTER | DT_SINGLELINE | DT_NOPREFIX,
+                );
             }
             y += ROW_HEIGHT;
 
@@ -788,7 +1050,16 @@ mod win_app {
                 SelectObject(hdc, s_font);
                 for sp in g.sub_procs.iter().take(MAX_SUB_ROWS) {
                     let sbg = CreateSolidBrush(rgb(38, 38, 42));
-                    FillRect(hdc, &RECT { left: 0, top: y, right: WINDOW_WIDTH, bottom: y + SUB_ROW_HEIGHT }, sbg);
+                    FillRect(
+                        hdc,
+                        &RECT {
+                            left: 0,
+                            top: y,
+                            right: WINDOW_WIDTH,
+                            bottom: y + SUB_ROW_HEIGHT,
+                        },
+                        sbg,
+                    );
                     DeleteObject(sbg);
                     let sl = if sp.pids.len() > 1 {
                         format!("  {} ({})", sp.name, sp.pids.len())
@@ -797,11 +1068,33 @@ mod win_app {
                     };
                     SetTextColor(hdc, rgb(150, 150, 160));
                     let sw = to_wide(&sl);
-                    let mut src = RECT { left: PADDING + 16, top: y + 2, right: WINDOW_WIDTH - 130, bottom: y + SUB_ROW_HEIGHT };
-                    DrawTextW(hdc, sw.as_ptr(), (sw.len() - 1) as i32, &mut src, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+                    let mut src = RECT {
+                        left: PADDING + 16,
+                        top: y + 2,
+                        right: WINDOW_WIDTH - 130,
+                        bottom: y + SUB_ROW_HEIGHT,
+                    };
+                    DrawTextW(
+                        hdc,
+                        sw.as_ptr(),
+                        (sw.len() - 1) as i32,
+                        &mut src,
+                        DT_LEFT | DT_SINGLELINE | DT_NOPREFIX,
+                    );
                     let smw = to_wide(&format!("{} MB", sp.mem_mb()));
-                    let mut smrc = RECT { left: WINDOW_WIDTH - 130, top: y + 2, right: WINDOW_WIDTH - KILL_BTN_WIDTH - PADDING - 4, bottom: y + SUB_ROW_HEIGHT };
-                    DrawTextW(hdc, smw.as_ptr(), (smw.len() - 1) as i32, &mut smrc, DT_RIGHT | DT_SINGLELINE | DT_NOPREFIX);
+                    let mut smrc = RECT {
+                        left: WINDOW_WIDTH - 130,
+                        top: y + 2,
+                        right: WINDOW_WIDTH - KILL_BTN_WIDTH - PADDING - 4,
+                        bottom: y + SUB_ROW_HEIGHT,
+                    };
+                    DrawTextW(
+                        hdc,
+                        smw.as_ptr(),
+                        (smw.len() - 1) as i32,
+                        &mut smrc,
+                        DT_RIGHT | DT_SINGLELINE | DT_NOPREFIX,
+                    );
                     y += SUB_ROW_HEIGHT;
                 }
                 SelectObject(hdc, b_font);
@@ -931,7 +1224,9 @@ mod win_app {
                 if let Some((msg, pids)) = action {
                     let wm = to_wide(&msg);
                     let wc = to_wide("zigram - Confirm Kill");
-                    if MessageBoxW(hwnd, wm.as_ptr(), wc.as_ptr(), MB_YESNO | MB_ICONWARNING) == IDYES {
+                    if MessageBoxW(hwnd, wm.as_ptr(), wc.as_ptr(), MB_YESNO | MB_ICONWARNING)
+                        == IDYES
+                    {
                         for pid in pids {
                             if pid != 0 {
                                 kill_pid(pid);
@@ -1010,7 +1305,11 @@ mod win_app {
                     });
                 } else if ev == WM_RBUTTONUP {
                     let menu = CreatePopupMenu();
-                    let ver = to_wide(&format!("v{} - {}", env!("CARGO_PKG_VERSION"), std::env::consts::ARCH));
+                    let ver = to_wide(&format!(
+                        "v{} - {}",
+                        env!("CARGO_PKG_VERSION"),
+                        std::env::consts::ARCH
+                    ));
                     let r = to_wide("Refresh");
                     let rs = to_wide("Restart");
                     let tm = to_wide("Task Manager");
@@ -1025,7 +1324,15 @@ mod win_app {
                     let mut pt = POINT { x: 0, y: 0 };
                     GetCursorPos(&mut pt);
                     SetForegroundWindow(hwnd);
-                    TrackPopupMenu(menu, TPM_BOTTOMALIGN | TPM_LEFTALIGN, pt.x, pt.y, 0, hwnd, null());
+                    TrackPopupMenu(
+                        menu,
+                        TPM_BOTTOMALIGN | TPM_LEFTALIGN,
+                        pt.x,
+                        pt.y,
+                        0,
+                        hwnd,
+                        null(),
+                    );
                     DestroyMenu(menu);
                 }
                 0
@@ -1038,9 +1345,24 @@ mod win_app {
                         let mut si: STARTUPINFOW = std::mem::zeroed();
                         si.cb = std::mem::size_of::<STARTUPINFOW>() as u32;
                         let mut pi: PROCESS_INFORMATION = std::mem::zeroed();
-                        CreateProcessW(tm.as_ptr(), null_mut(), null(), null(), 0, 0, null(), null(), &si, &mut pi);
-                        if !pi.hProcess.is_null() { CloseHandle(pi.hProcess); }
-                        if !pi.hThread.is_null() { CloseHandle(pi.hThread); }
+                        CreateProcessW(
+                            tm.as_ptr(),
+                            null_mut(),
+                            null(),
+                            null(),
+                            0,
+                            0,
+                            null(),
+                            null(),
+                            &si,
+                            &mut pi,
+                        );
+                        if !pi.hProcess.is_null() {
+                            CloseHandle(pi.hProcess);
+                        }
+                        if !pi.hThread.is_null() {
+                            CloseHandle(pi.hThread);
+                        }
                     }
                     IDM_RESTART => {
                         let mut buf = [0u16; MAX_PATH as usize];
@@ -1049,9 +1371,24 @@ mod win_app {
                             let mut si: STARTUPINFOW = std::mem::zeroed();
                             si.cb = std::mem::size_of::<STARTUPINFOW>() as u32;
                             let mut pi: PROCESS_INFORMATION = std::mem::zeroed();
-                            CreateProcessW(buf.as_ptr(), null_mut(), null(), null(), 0, 0, null(), null(), &si, &mut pi);
-                            if !pi.hProcess.is_null() { CloseHandle(pi.hProcess); }
-                            if !pi.hThread.is_null() { CloseHandle(pi.hThread); }
+                            CreateProcessW(
+                                buf.as_ptr(),
+                                null_mut(),
+                                null(),
+                                null(),
+                                0,
+                                0,
+                                null(),
+                                null(),
+                                &si,
+                                &mut pi,
+                            );
+                            if !pi.hProcess.is_null() {
+                                CloseHandle(pi.hProcess);
+                            }
+                            if !pi.hThread.is_null() {
+                                CloseHandle(pi.hThread);
+                            }
                         }
                         PostQuitMessage(0);
                     }
@@ -1118,8 +1455,34 @@ mod win_app {
             }
 
             let title = to_wide("zigram");
-            let msg_hwnd = CreateWindowExW(0, mcls.as_ptr(), title.as_ptr(), 0, 0, 0, 0, 0, null_mut(), null_mut(), hinst, null());
-            let popup_hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, pcls.as_ptr(), title.as_ptr(), WS_POPUP | WS_BORDER, 0, 0, WINDOW_WIDTH, 200, null_mut(), null_mut(), hinst, null());
+            let msg_hwnd = CreateWindowExW(
+                0,
+                mcls.as_ptr(),
+                title.as_ptr(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                null_mut(),
+                null_mut(),
+                hinst,
+                null(),
+            );
+            let popup_hwnd = CreateWindowExW(
+                WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
+                pcls.as_ptr(),
+                title.as_ptr(),
+                WS_POPUP | WS_BORDER,
+                0,
+                0,
+                WINDOW_WIDTH,
+                200,
+                null_mut(),
+                null_mut(),
+                hinst,
+                null(),
+            );
             if msg_hwnd.is_null() || popup_hwnd.is_null() {
                 return;
             }
@@ -1139,8 +1502,10 @@ mod win_app {
 
             let mut sps: SYSTEM_POWER_STATUS = std::mem::zeroed();
             let on_battery = GetSystemPowerStatus(&mut sps) != 0 && sps.ACLineStatus == 0;
-            let p_disp: HPOWERNOTIFY = RegisterPowerSettingNotification(msg_hwnd, &GUID_CONSOLE_DISPLAY_STATE, 0);
-            let p_acdc: HPOWERNOTIFY = RegisterPowerSettingNotification(msg_hwnd, &GUID_ACDC_POWER_SOURCE, 0);
+            let p_disp: HPOWERNOTIFY =
+                RegisterPowerSettingNotification(msg_hwnd, &GUID_CONSOLE_DISPLAY_STATE, 0);
+            let p_acdc: HPOWERNOTIFY =
+                RegisterPowerSettingNotification(msg_hwnd, &GUID_ACDC_POWER_SOURCE, 0);
 
             APP.with(|c| {
                 *c.borrow_mut() = Some(AppState {

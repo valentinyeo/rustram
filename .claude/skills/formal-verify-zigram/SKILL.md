@@ -34,4 +34,4 @@ python3 .claude/skills/formal-verify-zigram/scripts/check-mutation.py
 ## Coverage Record
 
 - Files: `src/core/grouping.rs`, `src/core/memory.rs`, `src/core/popup_model.rs`
-- Sync commit: initial `main` commit
+- Sync status: audited after rustfmt + derive Default clippy fix (zero behavioral change)
