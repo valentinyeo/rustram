@@ -565,11 +565,14 @@ mod win_app {
         static APP: RefCell<Option<AppState>> = const { RefCell::new(None) };
     }
 
-    fn with_app<F, R>(f: F) -> R
+    fn with_app<F, R>(f: F) -> Option<R>
     where
         F: FnOnce(&mut AppState) -> R,
     {
-        APP.with(|c| f(c.borrow_mut().as_mut().expect("app initialized")))
+        APP.with(|c| {
+            let mut b = c.try_borrow_mut().ok()?;
+            Some(f(b.as_mut()?))
+        })
     }
 
     enum Hit {
@@ -1239,13 +1242,19 @@ mod win_app {
             }
             WM_ACTIVATE => {
                 if (wp & 0xFFFF) == WA_INACTIVE as usize {
-                    with_app(|app| {
+                    let should_hide = with_app(|app| {
                         if !app.popup.sticky {
-                            ShowWindow(hwnd, SW_HIDE);
                             app.popup.expanded_row = None;
-                            app.apply_timer();
+                            true
+                        } else {
+                            false
                         }
-                    });
+                    })
+                    .unwrap_or(false);
+                    if should_hide {
+                        ShowWindow(hwnd, SW_HIDE);
+                        with_app(|app| app.apply_timer());
+                    }
                 }
                 0
             }
@@ -1290,20 +1299,37 @@ mod win_app {
             WM_TRAYICON => {
                 let ev = (lp as usize & 0xFFFF) as u32;
                 if ev == WM_LBUTTONUP {
-                    with_app(|app| {
+                    let popup_action = with_app(|app| {
                         if app.popup_visible() {
-                            ShowWindow(app.popup_hwnd, SW_HIDE);
                             app.popup.expanded_row = None;
-                            app.apply_timer();
+                            (false, app.popup_hwnd, 0)
                         } else {
                             app.popup.expanded_row = None;
                             app.refresh(true);
-                            app.resize_and_repaint();
-                            ShowWindow(app.popup_hwnd, SW_SHOW);
-                            SetForegroundWindow(app.popup_hwnd);
-                            app.apply_timer();
+                            (true, app.popup_hwnd, app.calc_popup_height())
                         }
                     });
+                    if let Some((show, popup_hwnd, h)) = popup_action {
+                        if show {
+                            let sw = GetSystemMetrics(SM_CXSCREEN);
+                            let sh = GetSystemMetrics(SM_CYSCREEN);
+                            SetWindowPos(
+                                popup_hwnd,
+                                HWND_TOPMOST,
+                                sw - WINDOW_WIDTH - 12,
+                                sh - h - 50,
+                                WINDOW_WIDTH,
+                                h,
+                                0,
+                            );
+                            InvalidateRect(popup_hwnd, null(), 1);
+                            ShowWindow(popup_hwnd, SW_SHOW);
+                            SetForegroundWindow(popup_hwnd);
+                        } else {
+                            ShowWindow(popup_hwnd, SW_HIDE);
+                        }
+                        with_app(|app| app.apply_timer());
+                    }
                 } else if ev == WM_RBUTTONUP {
                     let menu = CreatePopupMenu();
                     let ver = to_wide(&format!(
@@ -1367,7 +1393,7 @@ mod win_app {
                     }
                     IDM_RESTART => {
                         let mut buf = [0u16; MAX_PATH as usize];
-                        let hinst = with_app(|app| app.hinst);
+                        let hinst = with_app(|app| app.hinst).unwrap_or(null_mut());
                         if GetModuleFileNameW(hinst, buf.as_mut_ptr(), buf.len() as u32) > 0 {
                             let mut si: STARTUPINFOW = std::mem::zeroed();
                             si.cb = std::mem::size_of::<STARTUPINFOW>() as u32;
