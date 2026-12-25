@@ -78,12 +78,12 @@ fn handle_cli_flags(args: &[String]) -> Option<ExitCode> {
     let first = args.first().map(String::as_str)?;
     match first {
         "--version" | "-V" => {
-            println!("zigram {VERSION}");
+            println!("rustram {VERSION}");
             Some(ExitCode::SUCCESS)
         }
         "--help" | "-h" => {
             println!(
-                "zigram {VERSION}\n\n\
+                "rustram {VERSION}\n\n\
                  Lightweight power-aware Windows RAM and grouped process monitor.\n\n\
                  Flags:\n  --version\n  --help\n  --doctor\n  --self-test\n  --snapshot (Windows live RAM + top groups)"
             );
@@ -107,7 +107,7 @@ fn handle_cli_flags(args: &[String]) -> Option<ExitCode> {
                 Some(ExitCode::SUCCESS)
             }
             Err(err) => {
-                eprintln!("zigram self-test failed: {err}");
+                eprintln!("rustram self-test failed: {err}");
                 Some(ExitCode::from(1))
             }
         },
@@ -142,7 +142,7 @@ fn main() -> ExitCode {
     if let Some(code) = handle_cli_flags(&args) {
         return code;
     }
-    eprintln!("zigram tray GUI runs on Windows. Pass --self-test or --doctor on Linux.");
+    eprintln!("rustram tray GUI runs on Windows. Pass --self-test or --doctor on Linux.");
     ExitCode::from(1)
 }
 
@@ -644,7 +644,7 @@ mod win_app {
             self.mem = mem;
             let pct = mem.percent();
             let tip = format!(
-                "zigram - {:.1}/{:.1} GB ({pct}%)",
+                "RustRAM - {:.1}/{:.1} GB ({pct}%)",
                 mem.used_gb(),
                 mem.total_gb()
             );
@@ -1228,7 +1228,7 @@ mod win_app {
                 .flatten();
                 if let Some((msg, pids)) = action {
                     let wm = to_wide(&msg);
-                    let wc = to_wide("zigram - Confirm Kill");
+                    let wc = to_wide("RustRAM - Confirm Kill");
                     if MessageBoxW(hwnd, wm.as_ptr(), wc.as_ptr(), MB_YESNO | MB_ICONWARNING)
                         == IDYES
                     {
@@ -1447,7 +1447,7 @@ mod win_app {
 
     pub fn run() {
         unsafe {
-            let mname = to_wide("Global\\zigram_single_instance");
+            let mname = to_wide("Global\\rustram_single_instance");
             let _m = CreateMutexW(null(), 1, mname.as_ptr());
             if GetLastError() == ERROR_ALREADY_EXISTS {
                 return;
@@ -1465,8 +1465,8 @@ mod win_app {
             );
 
             let hinst = GetModuleHandleW(null());
-            let mcls = to_wide("zigram_msg");
-            let pcls = to_wide("zigram_popup");
+            let mcls = to_wide("rustram_msg");
+            let pcls = to_wide("rustram_popup");
             let mut wc: WNDCLASSEXW = std::mem::zeroed();
             wc.cbSize = std::mem::size_of::<WNDCLASSEXW>() as u32;
             wc.lpfnWndProc = Some(msg_wnd_proc);
@@ -1485,7 +1485,7 @@ mod win_app {
                 return;
             }
 
-            let title = to_wide("zigram");
+            let title = to_wide("RustRAM");
             let msg_hwnd = CreateWindowExW(
                 0,
                 mcls.as_ptr(),
@@ -1527,7 +1527,7 @@ mod win_app {
             nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
             nid.uCallbackMessage = WM_TRAYICON;
             nid.hIcon = tray_icon;
-            let tip = to_wide("zigram - loading...");
+            let tip = to_wide("RustRAM - loading...");
             nid.szTip[..tip.len()].copy_from_slice(&tip);
             Shell_NotifyIconW(NIM_ADD, &nid);
 

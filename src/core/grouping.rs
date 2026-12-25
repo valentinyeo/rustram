@@ -77,6 +77,12 @@ const FRIENDLY_NAMES: &[(&str, &str)] = &[
     ("Grok Bot.exe", "Grok Bot"),
     ("node.exe", "Node.js"),
     ("zigram.exe", "Zigram"),
+    ("rustram.exe", "RustRAM"),
+    ("rustboard.exe", "RustBoard"),
+    ("rustswitch.exe", "RustSwitch"),
+    ("rustwrite.exe", "RustWrite"),
+    ("rusttodopanel.exe", "RustTodo Panel"),
+    ("rustclock-tray.exe", "RustClock"),
     ("svchost.exe", "Service Host"),
     ("1Password.exe", "1Password"),
     ("1Password-BrowserSupport.exe", "1Password Browser"),
@@ -272,6 +278,12 @@ pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
         "multibot.exe" | "multibot-dev.exe" => Some("Multibot"),
         "zigram.exe"
         | "zigram-dev.exe"
+        | "rustram.exe"
+        | "rustboard.exe"
+        | "rustswitch.exe"
+        | "rustwrite.exe"
+        | "rusttodopanel.exe"
+        | "rustclock-tray.exe"
         | "go-dictate.exe"
         | "go-dictate-dev.exe"
         | "screencast2-go.exe"

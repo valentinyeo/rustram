@@ -1,4 +1,4 @@
-# zigram-rs
+# rustram
 
 A lightweight, power-aware Windows system tray RAM and grouped process monitor rewritten in Rust from [zigram](https://github.com/valentinyeo/zigram).
 
@@ -15,13 +15,13 @@ A lightweight, power-aware Windows system tray RAM and grouped process monitor r
 
 ## Usage
 
-Download `zigram-windows-x86_64.exe` from [Releases](https://github.com/valentinyeo/zigram-rs/releases).
+Download `rustram-windows-x64.exe` from [Releases](https://github.com/valentinyeo/rustram/releases).
 
 ```powershell
-zigram.exe              # Run system tray monitor
-zigram.exe --snapshot   # Print live RAM summary + top 10 groups
-zigram.exe --self-test  # Run built-in invariant self-test
-zigram.exe --doctor     # Print version and platform diagnostics
+rustram.exe              # Run system tray monitor
+rustram.exe --snapshot   # Print live RAM summary + top 10 groups
+rustram.exe --self-test  # Run built-in invariant self-test
+rustram.exe --doctor     # Print version and platform diagnostics
 ```
 
 ## Verification

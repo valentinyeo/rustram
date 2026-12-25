@@ -1,6 +1,6 @@
 [package]
-name = "zigram-rs"
-version = "0.2.8"
+name = "rustram"
+version = "0.2.0"
 edition = "2021"
 description = "Lightweight power-aware Windows RAM and grouped process monitor tray app rewritten in Rust"
 license = "MIT"
@@ -10,7 +10,7 @@ name = "zigram_rs"
 path = "src/lib.rs"
 
 [[bin]]
-name = "zigram"
+name = "rustram"
 path = "src/main.rs"
 
 [features]

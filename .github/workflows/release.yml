@@ -20,12 +20,12 @@ jobs:
       - name: Build release binary
         run: cargo build --release
       - name: Verify release binary
-        run: python3 .claude/skills/verify-zigram/scripts/verify.py --bin target/release/zigram.exe
+        run: python3 .claude/skills/verify-zigram/scripts/verify.py --bin target/release/rustram.exe
       - name: Package release asset
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item target/release/zigram.exe dist/zigram-windows-x86_64.exe
+          Copy-Item target/release/rustram.exe dist/rustram-windows-x64.exe
       - uses: actions/upload-artifact@v4
         with:
           name: dist-windows

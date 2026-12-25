@@ -34,4 +34,4 @@ python3 .claude/skills/formal-verify-zigram/scripts/check-mutation.py
 ## Coverage Record
 
 - Files: `src/core/grouping.rs`, `src/core/memory.rs`, `src/core/popup_model.rs`
-- Sync status: audited after rustfmt + derive Default clippy fix (zero behavioral change)
+- Sync status: audited after adding rust*.exe display names to Valentin Apps grouping (zero invariant change)

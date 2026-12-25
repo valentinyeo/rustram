@@ -35,14 +35,14 @@ def main() -> int:
     for flag in ["--version", "--help", "--doctor", "--self-test"]:
         res = run_cmd([str(bin_path), flag])
         out = res.stdout.strip()
-        log_lines.append(f"$ zigram {flag}\n{out}\n")
+        log_lines.append(f"$ rustram {flag}\n{out}\n")
         if flag == "--self-test" and "self-test ok" not in out:
             raise RuntimeError(f"Unexpected --self-test output: {out}")
 
     if platform.system() == "Windows":
         res = run_cmd([str(bin_path), "--snapshot"])
         out = res.stdout.strip()
-        log_lines.append(f"$ zigram --snapshot\n{out}\n")
+        log_lines.append(f"$ rustram --snapshot\n{out}\n")
         if "RAM:" not in out or "groups=" not in out:
             raise RuntimeError(f"Unexpected --snapshot output: {out}")
 
