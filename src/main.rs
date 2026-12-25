@@ -1224,7 +1224,8 @@ mod win_app {
                         })
                     }
                     Hit::None => None,
-                });
+                })
+                .flatten();
                 if let Some((msg, pids)) = action {
                     let wm = to_wide(&msg);
                     let wc = to_wide("zigram - Confirm Kill");
@@ -1366,7 +1367,9 @@ mod win_app {
             }
             WM_COMMAND => {
                 match wp & 0xFFFF {
-                    IDM_REFRESH => with_app(|app| app.refresh(true)),
+                    IDM_REFRESH => {
+                        with_app(|app| app.refresh(true));
+                    }
                     IDM_TASKMGR => {
                         let tm = to_wide("C:\\Windows\\System32\\Taskmgr.exe");
                         let mut si: STARTUPINFOW = std::mem::zeroed();
@@ -1429,7 +1432,8 @@ mod win_app {
                 0
             }
             _ => {
-                let readd = with_app(|app| app.taskbar_msg != 0 && msg == app.taskbar_msg);
+                let readd =
+                    with_app(|app| app.taskbar_msg != 0 && msg == app.taskbar_msg).unwrap_or(false);
                 if readd {
                     with_app(|app| {
                         Shell_NotifyIconW(NIM_ADD, &app.nid);
