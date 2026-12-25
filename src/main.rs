@@ -193,7 +193,7 @@ mod win_app {
     };
     use windows_sys::Win32::System::Services::{
         CloseServiceHandle, EnumServicesStatusExW, OpenSCManagerW, SC_ENUM_PROCESS_INFO,
-        SC_MANAGER_ENUMERATE_SERVICE, SERVICE_ACTIVE, SERVICE_TYPE_ALL,
+        SC_MANAGER_ENUMERATE_SERVICE, SERVICE_ACTIVE,
     };
     use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
     use windows_sys::Win32::System::Threading::{
@@ -222,6 +222,7 @@ mod win_app {
         WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
     };
 
+    const SERVICE_TYPE_ALL: u32 = 0x0000_0030;
     const WM_TRAYICON: u32 = WM_APP + 1;
     const TIMER_REFRESH: usize = 1;
     const IDM_REFRESH: usize = 1001;
