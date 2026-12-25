@@ -1174,8 +1174,12 @@ mod win_app {
                 DispatchMessageW(&msg);
             }
 
-            if !p_disp.is_null() { UnregisterPowerSettingNotification(p_disp); }
-            if !p_acdc.is_null() { UnregisterPowerSettingNotification(p_acdc); }
+            if p_disp != 0 {
+                UnregisterPowerSettingNotification(p_disp);
+            }
+            if p_acdc != 0 {
+                UnregisterPowerSettingNotification(p_acdc);
+            }
             with_app(|app| {
                 KillTimer(app.msg_hwnd, TIMER_REFRESH);
                 Shell_NotifyIconW(NIM_DELETE, &app.nid);
