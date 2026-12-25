@@ -1,0 +1,15 @@
+# Process Grouping & Folding
+
+## Sub-features
+- Groups browsers, dev tools, Valentin Apps, Lenovo System, Service Host, and parent-child trees for Multiprompt, Antigravity, Multibot, and Codex
+- Folds duplicate child exe names inside Multiprompt/Antigravity/Multibot while keeping own processes unfolded on top
+- Memory conservation: sum of group memory equals sum of raw process working sets
+
+## How to get to it (user POV)
+Left-click the tray icon to inspect grouped top memory consumers, and click a grouped row to expand sub-processes.
+
+## Driving it with verify.py
+`zigram --self-test` and `tests/formal_invariants.rs` prove memory conservation, PID conservation, and descending sort across 512 random process trees.
+
+## Gotchas
+- Parent-child cycles in synthetic snapshots are bounded at 32 hops to prevent infinite loops.
