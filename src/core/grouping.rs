@@ -84,6 +84,7 @@ const FRIENDLY_NAMES: &[(&str, &str)] = &[
     ("rusttodopanel.exe", "RustTodo Panel"),
     ("rustclock-tray.exe", "RustClock"),
     ("rustdictate.exe", "RustDictate"),
+    ("ruststart.exe", "RustStart"),
     ("gg-mini.exe", "GG Mini"),
     ("gg-mini-rust.exe", "GG Mini"),
     ("gg-mini-dev.exe", "GG Mini (dev)"),
@@ -303,6 +304,7 @@ pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
         | "rusttodopanel.exe"
         | "rustclock-tray.exe"
         | "rustdictate.exe"
+        | "ruststart.exe"
         | "gg-mini.exe"
         | "gg-mini-rust.exe"
         | "gg-mini-dev.exe"
@@ -582,6 +584,12 @@ mod tests {
                 working_set_bytes: 30,
             },
             RawProcess {
+                pid: 12,
+                parent_pid: 0,
+                exe_name: "ruststart.exe".into(),
+                working_set_bytes: 15,
+            },
+            RawProcess {
                 pid: 20,
                 parent_pid: 0,
                 exe_name: "T3 Code (Beta).exe".into(),
@@ -612,7 +620,7 @@ mod tests {
         assert_eq!(groups[0].working_set_bytes, 400);
         assert_eq!(groups[0].process_count, 4);
         assert_eq!(groups[1].name, "Valentin Apps");
-        assert_eq!(groups[1].working_set_bytes, 50);
-        assert_eq!(groups[1].process_count, 2);
+        assert_eq!(groups[1].working_set_bytes, 65);
+        assert_eq!(groups[1].process_count, 3);
     }
 }
