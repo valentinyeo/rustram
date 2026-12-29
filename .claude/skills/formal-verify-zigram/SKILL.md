@@ -34,4 +34,4 @@ python3 .claude/skills/formal-verify-zigram/scripts/check-mutation.py
 ## Coverage Record
 
 - Files: `src/core/grouping.rs`, `src/core/memory.rs`, `src/core/popup_model.rs`
-- Sync status: audited after adding rust*.exe display names to Valentin Apps grouping (zero invariant change)
+- Sync status: audited for v0.3.1 after adding gg-mini/rustdictate to Valentin Apps and T3 Code cluster (zero invariant change)

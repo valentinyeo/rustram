@@ -83,6 +83,14 @@ const FRIENDLY_NAMES: &[(&str, &str)] = &[
     ("rustwrite.exe", "RustWrite"),
     ("rusttodopanel.exe", "RustTodo Panel"),
     ("rustclock-tray.exe", "RustClock"),
+    ("rustdictate.exe", "RustDictate"),
+    ("gg-mini.exe", "GG Mini"),
+    ("gg-mini-rust.exe", "GG Mini"),
+    ("gg-mini-dev.exe", "GG Mini (dev)"),
+    ("T3 Code (Beta).exe", "T3 Code"),
+    ("T3 Code.exe", "T3 Code"),
+    ("t3code.exe", "T3 Code"),
+    ("t3-resource-monitor.exe", "T3 Resource Monitor"),
     ("svchost.exe", "Service Host"),
     ("1Password.exe", "1Password"),
     ("1Password-BrowserSupport.exe", "1Password Browser"),
@@ -233,6 +241,13 @@ fn is_multibot_exe(exe: &str) -> bool {
     exe.eq_ignore_ascii_case("multibot.exe") || exe.eq_ignore_ascii_case("multibot-dev.exe")
 }
 
+fn is_t3code_exe(exe: &str) -> bool {
+    exe.eq_ignore_ascii_case("T3 Code (Beta).exe")
+        || exe.eq_ignore_ascii_case("T3 Code.exe")
+        || exe.eq_ignore_ascii_case("t3code.exe")
+        || exe.eq_ignore_ascii_case("t3-resource-monitor.exe")
+}
+
 pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
     let lower = exe.to_ascii_lowercase();
     if lower.starts_with("claude.exe.old") {
@@ -276,6 +291,9 @@ pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
         "start11_64.exe" | "start11srv.exe" => Some("Start11"),
         "multiprompt.exe" | "multiprompt-telemetry.exe" => Some("Multiprompt"),
         "multibot.exe" | "multibot-dev.exe" => Some("Multibot"),
+        "t3 code (beta).exe" | "t3 code.exe" | "t3code.exe" | "t3-resource-monitor.exe" => {
+            Some("T3 Code")
+        }
         "zigram.exe"
         | "zigram-dev.exe"
         | "rustram.exe"
@@ -284,6 +302,10 @@ pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
         | "rustwrite.exe"
         | "rusttodopanel.exe"
         | "rustclock-tray.exe"
+        | "rustdictate.exe"
+        | "gg-mini.exe"
+        | "gg-mini-rust.exe"
+        | "gg-mini-dev.exe"
         | "go-dictate.exe"
         | "go-dictate-dev.exe"
         | "screencast2-go.exe"
@@ -374,6 +396,7 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
     let mut mp_desc: HashSet<u32> = HashSet::new();
     let mut agy_desc: HashSet<u32> = HashSet::new();
     let mut mb_desc: HashSet<u32> = HashSet::new();
+    let mut t3_desc: HashSet<u32> = HashSet::new();
     for p in raw {
         let mut cur = p.pid;
         for _ in 0..32 {
@@ -398,6 +421,10 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
                 mb_desc.insert(p.pid);
                 break;
             }
+            if is_t3code_exe(pexe) {
+                t3_desc.insert(p.pid);
+                break;
+            }
             cur = ppid;
         }
     }
@@ -415,6 +442,8 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
                 Some("Antigravity")
             } else if mb_desc.contains(&p.pid) {
                 Some("Multibot")
+            } else if t3_desc.contains(&p.pid) {
+                Some("T3 Code")
             } else {
                 group_key_for_exe(&p.exe_name)
             };
@@ -482,6 +511,8 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
         } else if g.name == "Multibot" {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, Some("multibot"));
+        } else if g.name == "T3 Code" {
+            g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
         }
     }
 
@@ -533,5 +564,55 @@ mod tests {
         assert_eq!(groups[0].sub_procs[1].name, "ssh.exe");
         assert_eq!(groups[0].sub_procs[1].working_set_bytes, 180);
         assert_eq!(groups[0].sub_procs[1].pids, vec![2, 3]);
+    }
+
+    #[test]
+    fn groups_gg_mini_in_valentin_apps_and_t3code_cluster() {
+        let raw = vec![
+            RawProcess {
+                pid: 10,
+                parent_pid: 0,
+                exe_name: "gg-mini.exe".into(),
+                working_set_bytes: 20,
+            },
+            RawProcess {
+                pid: 11,
+                parent_pid: 0,
+                exe_name: "rustdictate.exe".into(),
+                working_set_bytes: 30,
+            },
+            RawProcess {
+                pid: 20,
+                parent_pid: 0,
+                exe_name: "T3 Code (Beta).exe".into(),
+                working_set_bytes: 200,
+            },
+            RawProcess {
+                pid: 21,
+                parent_pid: 20,
+                exe_name: "T3 Code (Beta).exe".into(),
+                working_set_bytes: 150,
+            },
+            RawProcess {
+                pid: 22,
+                parent_pid: 21,
+                exe_name: "t3-resource-monitor.exe".into(),
+                working_set_bytes: 40,
+            },
+            RawProcess {
+                pid: 23,
+                parent_pid: 20,
+                exe_name: "OpenConsole.exe".into(),
+                working_set_bytes: 10,
+            },
+        ];
+        let groups = group_processes(&raw);
+        assert_eq!(groups.len(), 2);
+        assert_eq!(groups[0].name, "T3 Code");
+        assert_eq!(groups[0].working_set_bytes, 400);
+        assert_eq!(groups[0].process_count, 4);
+        assert_eq!(groups[1].name, "Valentin Apps");
+        assert_eq!(groups[1].working_set_bytes, 50);
+        assert_eq!(groups[1].process_count, 2);
     }
 }
