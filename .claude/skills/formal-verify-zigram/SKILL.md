@@ -34,4 +34,4 @@ python3 .claude/skills/formal-verify-zigram/scripts/check-mutation.py
 ## Coverage Record
 
 - Files: `src/core/grouping.rs`, `src/core/memory.rs`, `src/core/popup_model.rs`
-- Sync status: audited for v0.3.3 after adding dedicated FarmVille cluster (Farmville Two, farmville2-desktop, Farm2Launch, FarmVille2UpdateService, ZyngaUpdateService + child tree folding, clippy/fmt clean)
+- Sync status: audited for v0.3.4 after adding dedicated Ladybird cluster (ladybird.exe, ladybird-hub/gpu/render/net + child tree folding)

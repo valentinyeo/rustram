@@ -97,6 +97,11 @@ const FRIENDLY_NAMES: &[(&str, &str)] = &[
     ("Farm2Launch.exe", "FarmVille Launcher"),
     ("FarmVille2UpdateService.exe", "FarmVille Update Service"),
     ("ZyngaUpdateService.exe", "Zynga Update Service"),
+    ("ladybird.exe", "Ladybird"),
+    ("ladybird-hub.exe", "Ladybird Hub"),
+    ("ladybird-gpu.exe", "Ladybird GPU"),
+    ("ladybird-render.exe", "Ladybird Render"),
+    ("ladybird-net.exe", "Ladybird Network"),
     ("svchost.exe", "Service Host"),
     ("1Password.exe", "1Password"),
     ("1Password-BrowserSupport.exe", "1Password Browser"),
@@ -259,6 +264,11 @@ fn is_farmville_exe(exe: &str) -> bool {
     lower.contains("farmville") || lower == "farm2launch.exe" || lower == "zyngaupdateservice.exe"
 }
 
+fn is_ladybird_exe(exe: &str) -> bool {
+    let lower = exe.to_ascii_lowercase();
+    lower == "ladybird.exe" || lower.starts_with("ladybird-")
+}
+
 pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
     let lower = exe.to_ascii_lowercase();
     if lower.starts_with("claude.exe.old") {
@@ -266,6 +276,9 @@ pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
     }
     if is_farmville_exe(exe) {
         return Some("FarmVille");
+    }
+    if is_ladybird_exe(exe) {
+        return Some("Ladybird");
     }
     match lower.as_str() {
         "msedge.exe" => Some("Microsoft Edge"),
@@ -413,6 +426,7 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
     let mut mb_desc: HashSet<u32> = HashSet::new();
     let mut t3_desc: HashSet<u32> = HashSet::new();
     let mut fv_desc: HashSet<u32> = HashSet::new();
+    let mut lb_desc: HashSet<u32> = HashSet::new();
     for p in raw {
         let mut cur = p.pid;
         for _ in 0..32 {
@@ -445,6 +459,10 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
                 fv_desc.insert(p.pid);
                 break;
             }
+            if is_ladybird_exe(pexe) {
+                lb_desc.insert(p.pid);
+                break;
+            }
             cur = ppid;
         }
     }
@@ -466,6 +484,8 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
                 Some("T3 Code")
             } else if fv_desc.contains(&p.pid) {
                 Some("FarmVille")
+            } else if lb_desc.contains(&p.pid) {
+                Some("Ladybird")
             } else {
                 group_key_for_exe(&p.exe_name)
             };
@@ -533,7 +553,7 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
         } else if g.name == "Multibot" {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, Some("multibot"));
-        } else if g.name == "T3 Code" || g.name == "FarmVille" {
+        } else if g.name == "T3 Code" || g.name == "FarmVille" || g.name == "Ladybird" {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
         }
     }
@@ -689,5 +709,46 @@ mod tests {
         assert_eq!(groups[0].name, "FarmVille");
         assert_eq!(groups[0].working_set_bytes, 2780);
         assert_eq!(groups[0].process_count, 6);
+    }
+
+    #[test]
+    fn groups_all_ladybird_browser_processes() {
+        let raw = vec![
+            RawProcess {
+                pid: 200,
+                parent_pid: 0,
+                exe_name: "ladybird.exe".into(),
+                working_set_bytes: 130,
+            },
+            RawProcess {
+                pid: 201,
+                parent_pid: 200,
+                exe_name: "ladybird-hub.exe".into(),
+                working_set_bytes: 32,
+            },
+            RawProcess {
+                pid: 202,
+                parent_pid: 201,
+                exe_name: "ladybird-gpu.exe".into(),
+                working_set_bytes: 317,
+            },
+            RawProcess {
+                pid: 203,
+                parent_pid: 201,
+                exe_name: "ladybird-render.exe".into(),
+                working_set_bytes: 291,
+            },
+            RawProcess {
+                pid: 204,
+                parent_pid: 201,
+                exe_name: "ladybird-net.exe".into(),
+                working_set_bytes: 23,
+            },
+        ];
+        let groups = group_processes(&raw);
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].name, "Ladybird");
+        assert_eq!(groups[0].working_set_bytes, 793);
+        assert_eq!(groups[0].process_count, 5);
     }
 }
