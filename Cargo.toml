@@ -1,6 +1,6 @@
 [package]
 name = "rustram"
-version = "0.3.2"
+version = "0.3.3"
 edition = "2021"
 description = "Lightweight power-aware Windows RAM and grouped process monitor tray app rewritten in Rust"
 license = "MIT"

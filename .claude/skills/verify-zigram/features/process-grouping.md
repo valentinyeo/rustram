@@ -1,8 +1,8 @@
 # Process Grouping & Folding
 
 ## Sub-features
-- Groups browsers, dev tools, Valentin Apps (including gg-mini, rustdictate, and ruststart), T3 Code, Lenovo System, Service Host, and parent-child trees for Multiprompt, Antigravity, Multibot, T3 Code, and Codex
-- Folds duplicate child exe names inside Multiprompt/Antigravity/Multibot/T3 Code while keeping own processes unfolded on top (audited for v0.3.2)
+- Groups browsers, dev tools, Valentin Apps (including gg-mini, rustdictate, and ruststart), T3 Code, FarmVille (Farmville Two, farmville2-desktop, Farm2Launch, FarmVille2UpdateService, ZyngaUpdateService + children), Lenovo System, Service Host, and parent-child trees for Multiprompt, Antigravity, Multibot, T3 Code, FarmVille, and Codex
+- Folds duplicate child exe names inside Multiprompt/Antigravity/Multibot/T3 Code/FarmVille while keeping own processes unfolded on top (audited for v0.3.3)
 - Memory conservation: sum of group memory equals sum of raw process working sets
 
 ## How to get to it (user POV)

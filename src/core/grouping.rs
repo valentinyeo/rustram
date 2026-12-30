@@ -92,6 +92,11 @@ const FRIENDLY_NAMES: &[(&str, &str)] = &[
     ("T3 Code.exe", "T3 Code"),
     ("t3code.exe", "T3 Code"),
     ("t3-resource-monitor.exe", "T3 Resource Monitor"),
+    ("Farmville Two.exe", "FarmVille Two"),
+    ("farmville2-desktop.exe", "FarmVille 2 Desktop"),
+    ("Farm2Launch.exe", "FarmVille Launcher"),
+    ("FarmVille2UpdateService.exe", "FarmVille Update Service"),
+    ("ZyngaUpdateService.exe", "Zynga Update Service"),
     ("svchost.exe", "Service Host"),
     ("1Password.exe", "1Password"),
     ("1Password-BrowserSupport.exe", "1Password Browser"),
@@ -249,10 +254,20 @@ fn is_t3code_exe(exe: &str) -> bool {
         || exe.eq_ignore_ascii_case("t3-resource-monitor.exe")
 }
 
+fn is_farmville_exe(exe: &str) -> bool {
+    let lower = exe.to_ascii_lowercase();
+    lower.contains("farmville")
+        || lower == "farm2launch.exe"
+        || lower == "zyngaupdateservice.exe"
+}
+
 pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
     let lower = exe.to_ascii_lowercase();
     if lower.starts_with("claude.exe.old") {
         return Some("Claude");
+    }
+    if is_farmville_exe(exe) {
+        return Some("FarmVille");
     }
     match lower.as_str() {
         "msedge.exe" => Some("Microsoft Edge"),
@@ -399,6 +414,7 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
     let mut agy_desc: HashSet<u32> = HashSet::new();
     let mut mb_desc: HashSet<u32> = HashSet::new();
     let mut t3_desc: HashSet<u32> = HashSet::new();
+    let mut fv_desc: HashSet<u32> = HashSet::new();
     for p in raw {
         let mut cur = p.pid;
         for _ in 0..32 {
@@ -427,6 +443,10 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
                 t3_desc.insert(p.pid);
                 break;
             }
+            if is_farmville_exe(pexe) {
+                fv_desc.insert(p.pid);
+                break;
+            }
             cur = ppid;
         }
     }
@@ -446,6 +466,8 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
                 Some("Multibot")
             } else if t3_desc.contains(&p.pid) {
                 Some("T3 Code")
+            } else if fv_desc.contains(&p.pid) {
+                Some("FarmVille")
             } else {
                 group_key_for_exe(&p.exe_name)
             };
@@ -514,6 +536,8 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
         } else if g.name == "Multibot" {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, Some("multibot"));
         } else if g.name == "T3 Code" {
+            g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
+        } else if g.name == "FarmVille" {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
         }
     }
@@ -622,5 +646,52 @@ mod tests {
         assert_eq!(groups[1].name, "Valentin Apps");
         assert_eq!(groups[1].working_set_bytes, 65);
         assert_eq!(groups[1].process_count, 3);
+    }
+
+    #[test]
+    fn groups_all_farmville_and_zynga_processes_and_children() {
+        let raw = vec![
+            RawProcess {
+                pid: 100,
+                parent_pid: 0,
+                exe_name: "Farm2Launch.exe".into(),
+                working_set_bytes: 10,
+            },
+            RawProcess {
+                pid: 101,
+                parent_pid: 100,
+                exe_name: "Farmville Two.exe".into(),
+                working_set_bytes: 2400,
+            },
+            RawProcess {
+                pid: 102,
+                parent_pid: 0,
+                exe_name: "farmville2-desktop.exe".into(),
+                working_set_bytes: 300,
+            },
+            RawProcess {
+                pid: 103,
+                parent_pid: 102,
+                exe_name: "cmd.exe".into(),
+                working_set_bytes: 7,
+            },
+            RawProcess {
+                pid: 104,
+                parent_pid: 0,
+                exe_name: "FarmVille2UpdateService.exe".into(),
+                working_set_bytes: 55,
+            },
+            RawProcess {
+                pid: 105,
+                parent_pid: 0,
+                exe_name: "ZyngaUpdateService.exe".into(),
+                working_set_bytes: 8,
+            },
+        ];
+        let groups = group_processes(&raw);
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].name, "FarmVille");
+        assert_eq!(groups[0].working_set_bytes, 2780);
+        assert_eq!(groups[0].process_count, 6);
     }
 }
