@@ -256,9 +256,7 @@ fn is_t3code_exe(exe: &str) -> bool {
 
 fn is_farmville_exe(exe: &str) -> bool {
     let lower = exe.to_ascii_lowercase();
-    lower.contains("farmville")
-        || lower == "farm2launch.exe"
-        || lower == "zyngaupdateservice.exe"
+    lower.contains("farmville") || lower == "farm2launch.exe" || lower == "zyngaupdateservice.exe"
 }
 
 pub fn group_key_for_exe(exe: &str) -> Option<&'static str> {
@@ -535,9 +533,7 @@ pub fn group_processes(raw: &[RawProcess]) -> Vec<ProcessGroup> {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
         } else if g.name == "Multibot" {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, Some("multibot"));
-        } else if g.name == "T3 Code" {
-            g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
-        } else if g.name == "FarmVille" {
+        } else if g.name == "T3 Code" || g.name == "FarmVille" {
             g.sub_procs = fold_sub_procs_by_name(&g.sub_procs, None);
         }
     }
